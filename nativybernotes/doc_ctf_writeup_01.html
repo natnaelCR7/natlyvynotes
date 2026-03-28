@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ctf Writeup 01 — NatIvyberNotes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter','sans-serif'], mono: ['JetBrains Mono','monospace'] },
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #030712; font-family: 'Inter', sans-serif; }
+    .grid-bg { background-image: linear-gradient(rgba(20,184,166,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(20,184,166,0.04) 1px, transparent 1px); background-size: 40px 40px; }
+    .glass { background: rgba(255,255,255,0.03); backdrop-filter: blur(12px); border: 1px solid rgba(20,184,166,0.12); }
+    .glass-card { background: linear-gradient(135deg, rgba(13,21,38,0.95) 0%, rgba(10,15,30,0.98) 100%); border: 1px solid rgba(20,184,166,0.15); }
+    
+    /* Document typography */
+    .doc-content h1 { font-size: 2.5rem; font-weight: 900; color: #fff; margin-bottom: 1.5rem; }
+    .doc-content h2 { font-size: 1.8rem; font-weight: 700; color: #2dd4bf; margin-top: 2rem; margin-bottom: 1rem; border-bottom: 1px solid rgba(45,212,191,0.2); padding-bottom: 0.5rem; }
+    .doc-content h3 { font-size: 1.4rem; font-weight: 600; color: #fff; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+    .doc-content p { color: #9ca3af; line-height: 1.7; margin-bottom: 1.25rem; }
+    .doc-content ul { list-style-type: disc; padding-left: 1.5rem; color: #9ca3af; margin-bottom: 1.25rem; }
+    .doc-content ol { list-style-type: decimal; padding-left: 1.5rem; color: #9ca3af; margin-bottom: 1.25rem; }
+    .doc-content li { margin-bottom: 0.5rem; }
+    
+    /* Macbook Terminal Styling for all pre/code blocks */
+    .doc-content pre, .mac-terminal { 
+        background: #05100a; 
+        border: 1px solid #14b8a6; 
+        border-radius: 10px; 
+        font-family: 'JetBrains Mono', monospace; 
+        overflow: hidden; 
+        margin: 2rem 0;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .doc-content pre::before, .mac-terminal::before { 
+        content: '🔴 🟡 🟢   Terminal Viewer'; 
+        display: block; 
+        background: #0a1a10; 
+        border-bottom: 1px solid #14b8a633; 
+        padding: 10px 16px; 
+        font-size: 12px; 
+        color: #6b7280; 
+        letter-spacing: 3px; 
+        font-family: 'Inter', sans-serif;
+    }
+    .doc-content pre code, .mac-terminal code { 
+        display: block; 
+        padding: 20px; 
+        color: #2dd4bf; 
+        font-size: 0.9em;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+    }
+    .doc-content code {
+        background: rgba(20,184,166,0.12); color: #2dd4bf; padding: 2px 6px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 0.875em;
+    }
+    
+  </style>
+
+<!-- Global Theme CSS -->
+<style>
+body.light-theme {
+    background-color: #f8fafc !important;
+    color: #0f172a !important;
+}
+.light-theme .bg-gray-950, .light-theme .bg-gray-900\/50, .light-theme .bg-black\/40, .light-theme .glass-card, .light-theme .glass, .light-theme .quiz-option {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    border-color: #e2e8f0 !important;
+}
+.light-theme .text-white { color: #0f172a !important; }
+.light-theme .text-gray-400, .light-theme .text-gray-500, .light-theme .text-gray-300 { color: #475569 !important; }
+.light-theme .terminal-block, .light-theme .doc-content pre { background: #f1f5f9 !important; border-color: #cbd5e1 !important; box-shadow: none !important; }
+.light-theme .terminal-bar, .light-theme .doc-content pre::before { background: #e2e8f0 !important; border-bottom: 1px solid #cbd5e1 !important; }
+.light-theme code.inline, .light-theme .highlight-box { background: rgba(20,184,166,0.1) !important; color: #0d9488 !important; }
+.light-theme .grid-bg { background-image: linear-gradient(rgba(20,184,166,0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(20,184,166,0.15) 1px, transparent 1px) !important; }
+.light-theme .doc-content h1, .light-theme .doc-content h3, .light-theme h2 { color: #0f172a !important; }
+.light-theme .doc-content p, .light-theme .doc-content ul, .light-theme .doc-content li { color: #334155 !important; }
+</style>
+</head>
+
+<body class="min-h-screen text-gray-100">
+
+  <!-- Navbar -->
+  <nav class="fixed top-0 w-full z-50 glass border-b border-teal-500/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-3 hover:opacity-80 transition-opacity">
+        <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-teal-400 to-cyan-600 flex items-center justify-center shadow-lg shadow-teal-500/30">
+          <span class="text-black font-black text-xs font-mono">N</span>
+        </div>
+        <span class="font-bold text-sm tracking-tight"><span class="text-teal-400">Nat</span><span class="text-white">IvyberNotes</span></span>
+      </a>
+      <div class="flex items-center gap-3 text-sm">
+        <a href="index.html" class="px-4 py-2 rounded-lg glass border border-teal-500/20 text-teal-400 hover:border-teal-400/40 transition-all font-medium">← Back to Dashboard</a>
+       <button onclick="toggleTheme()" class="w-8 h-8 rounded-full flex items-center justify-center bg-gray-800 text-white hover:bg-gray-700 transition-colors border border-gray-700 shadow-lg ml-2" title="Toggle Light/Dark Mode"><span id="theme-icon" class="text-sm">☀️</span></button> </div>
+    </div>
+  </nav>
+
+  <div class="grid-bg min-h-screen pt-16">
+    <!-- Hero -->
+    <div class="relative py-16 px-4 text-center overflow-hidden border-b border-gray-800/50">
+      <div class="absolute inset-0 bg-gradient-to-b from-teal-900/10 to-transparent pointer-events-none"></div>
+      <div class="relative max-w-4xl mx-auto">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono mb-6 bg-teal-500/10 text-teal-400 border border-teal-500/30 uppercase tracking-widest">Labs</span>
+        <div class="text-6xl mb-6 drop-shadow-2xl">🔬</div>
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black text-white mb-6 tracking-tight">Ctf Writeup 01</h1>
+        <p class="text-gray-400 text-lg max-w-2xl mx-auto leading-relaxed">CTF Writeup System Enumeration Flag Discovery Challenge Name Payload Analysis 01 Date March 8, 2026 Category Linux Foren...</p>
+      </div>
+    </div>
+
+    <div class="max-w-5xl mx-auto px-4 py-16">
+      <div class="glass-card rounded-3xl p-8 sm:p-12 doc-content shadow-2xl">
+        <h1>CTF Write-up: System Enumeration &amp; Flag Discovery</h1>
+<p><strong>Challenge Name:</strong> Payload Analysis #01<br />
+<strong>Date:</strong> March 8, 2026<br />
+<strong>Category:</strong> Linux Forensics / Enumeration<br />
+<strong>Difficulty:</strong> Level 1 (Beginner)<br />
+<strong>Progress:</strong> 2 / 3 Flags Captured</p>
+<hr />
+<h2>🎯 Objective</h2>
+<p>The goal of this lab was to analyze a provided binary payload, execute it in a controlled environment, and locate three hidden flags dropped by the process across the filesystem.</p>
+<hr />
+<h2>🔍 Initial Reconnaissance</h2>
+<p>Before execution, I performed basic static analysis on the <code>payload</code> binary to understand its nature.</p>
+<h3>Static Analysis Commands:</h3>
+<pre><code class="language-bash"># Identify file type and architecture
+file ./payload
+
+# Extract human-readable strings
+strings ./payload | head -n 20
+
+# Check current permissions
+ls -l ./payload
+
+# Grant execution rights if necessary
+chmod +x ./payload
+</code></pre>
+<h3>Execution:</h3>
+<pre><code class="language-bash">./payload
+</code></pre>
+<hr />
+<h2>🚩 Flag 1: The Temporary Staging Area</h2>
+<p><strong>Status:</strong> ✅ Captured<br />
+<strong>Location:</strong> <code>/tmp/admin_data_leak.txt</code><br />
+<strong>Technique:</strong> Directory Listing &amp; Time Sorting</p>
+<h3>Analysis:</h3>
+<p>The <code>/tmp</code> directory is a common target for attackers because it is world-writable and often overlooked by casual users. I checked for any new files created immediately after running the payload.</p>
+<h3>Discovery:</h3>
+<pre><code class="language-bash"># List all files in /tmp, sorted by modification time
+ls -lt /tmp | head
+
+# Found: admin_data_leak.txt
+cat /tmp/admin_data_leak.txt
+</code></pre>
+<p><strong>Flag:</strong> <code>FLAG{SYSTEM_TMP_EXPOSED}</code></p>
+<hr />
+<h2>🚩 Flag 2: Log File Obfuscation</h2>
+<p><strong>Status:</strong> ✅ Captured<br />
+<strong>Location:</strong> <code>/var/log/sys_audit.log</code><br />
+<strong>Technique:</strong> Recursive Grep &amp; Log Analysis</p>
+<h3>Analysis:</h3>
+<p>Advanced malware often hides its presence within legitimate system directories like <code>/var/log</code>. By mimicking the naming convention of standard logs, it can evade detection.</p>
+<h3>Discovery:</h3>
+<pre><code class="language-bash"># Search recursively for the flag pattern within the log directory
+grep -rn &quot;FLAG{&quot; /var/log/ 2&gt;/dev/null
+
+# Alternative: Sort logs by time to see the most recent additions
+ls -lt /var/log | grep &quot;Mar  8&quot;
+</code></pre>
+<p><strong>Flag:</strong> <code>FLAG{LOG_SPOOFING_DETECTED}</code></p>
+<hr />
+<h2>🚩 Flag 3: Deep Persistence (In Progress)</h2>
+<p><strong>Status:</strong> ⏳ Pending<br />
+<strong>Current Hypothesis:</strong> The final flag is likely hidden in a less obvious location, possibly involving environment variables, hidden user configurations, or encoded within the binary itself.</p>
+<h3>Investigation Plan:</h3>
+<ol>
+<li><strong>Environment Audit:</strong> <code>printenv | grep -i "FLAG"</code></li>
+<li><strong>Hidden File Search:</strong> <code>find ~ -name ".*" -ls</code></li>
+<li><strong>SUID Enumeration:</strong> <code>find / -perm -4000 -type f 2&gt;/dev/null</code></li>
+<li><strong>Binary Decoding:</strong> <code>strings payload | grep "==" | base64 -d</code></li>
+<li><strong>Process Inspection:</strong> <code>ps auxww | grep "payload"</code></li>
+</ol>
+<hr />
+<h2>🛠️ Tool Summary</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Tool</th>
+<th style="text-align: left;">Function</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>ls -lt</code></td>
+<td style="text-align: left;">Sort files by time to identify recent changes.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>grep -rn</code></td>
+<td style="text-align: left;">Recursive search for patterns with line numbers.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>strings</code></td>
+<td style="text-align: left;">Extract ASCII text from binary files.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>find</code></td>
+<td style="text-align: left;">Locate files based on specific attributes (permissions, owner).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>file</code></td>
+<td style="text-align: left;">Determine the true nature of a file.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>💡 Lessons Learned</h2>
+<ul>
+<li><strong>Speed is Essential:</strong> Checking <code>/tmp</code> and <code>/var/log</code> immediately after a suspicious event is a standard IR (Incident Response) procedure.</li>
+<li><strong>Context Matters:</strong> A file's location often tells you more about the attacker's intent than the file's content.</li>
+<li><strong>Tool Agnostic:</strong> During this lab, I had to rely on basic CLI tools. Understanding the underlying system is more important than having a fancy GUI.</li>
+</ul>
+<hr />
+<blockquote>
+<p><em>"The best place to hide a leaf is in a forest. The best place to hide a flag is in a log file."</em></p>
+</blockquote>
+      </div>
+    </div>
+  </div>
+
+
+<!-- Global Theme Logic -->
+<script>
+  function toggleTheme() {
+    document.body.classList.toggle('light-theme');
+    const isLight = document.body.classList.contains('light-theme');
+    localStorage.setItem('theme', isLight ? 'light' : 'dark');
+    const icon = document.getElementById('theme-icon');
+    if (icon) icon.textContent = isLight ? '🌙' : '☀️';
+  }
+  // Immediately apply theme before DOM full load to prevent flash
+  if (localStorage.getItem('theme') === 'light') {
+    document.body.classList.add('light-theme');
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    if (localStorage.getItem('theme') === 'light') {
+       const icon = document.getElementById('theme-icon');
+       if (icon) icon.textContent = '🌙';
+    }
+  });
+</script>
+</body>
+
+</html>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module 3 Advanced Cli Utilities — NatIvyberNotes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter','sans-serif'], mono: ['JetBrains Mono','monospace'] },
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #030712; font-family: 'Inter', sans-serif; }
+    .grid-bg { background-image: linear-gradient(rgba(20,184,166,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(20,184,166,0.04) 1px, transparent 1px); background-size: 40px 40px; }
+    .glass { background: rgba(255,255,255,0.03); backdrop-filter: blur(12px); border: 1px solid rgba(20,184,166,0.12); }
+    .glass-card { background: linear-gradient(135deg, rgba(13,21,38,0.95) 0%, rgba(10,15,30,0.98) 100%); border: 1px solid rgba(20,184,166,0.15); }
+    
+    /* Document typography */
+    .doc-content h1 { font-size: 2.5rem; font-weight: 900; color: #fff; margin-bottom: 1.5rem; }
+    .doc-content h2 { font-size: 1.8rem; font-weight: 700; color: #2dd4bf; margin-top: 2rem; margin-bottom: 1rem; border-bottom: 1px solid rgba(45,212,191,0.2); padding-bottom: 0.5rem; }
+    .doc-content h3 { font-size: 1.4rem; font-weight: 600; color: #fff; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+    .doc-content p { color: #9ca3af; line-height: 1.7; margin-bottom: 1.25rem; }
+    .doc-content ul { list-style-type: disc; padding-left: 1.5rem; color: #9ca3af; margin-bottom: 1.25rem; }
+    .doc-content ol { list-style-type: decimal; padding-left: 1.5rem; color: #9ca3af; margin-bottom: 1.25rem; }
+    .doc-content li { margin-bottom: 0.5rem; }
+    
+    /* Macbook Terminal Styling for all pre/code blocks */
+    .doc-content pre, .mac-terminal { 
+        background: #05100a; 
+        border: 1px solid #14b8a6; 
+        border-radius: 10px; 
+        font-family: 'JetBrains Mono', monospace; 
+        overflow: hidden; 
+        margin: 2rem 0;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .doc-content pre::before, .mac-terminal::before { 
+        content: '🔴 🟡 🟢   Terminal Viewer'; 
+        display: block; 
+        background: #0a1a10; 
+        border-bottom: 1px solid #14b8a633; 
+        padding: 10px 16px; 
+        font-size: 12px; 
+        color: #6b7280; 
+        letter-spacing: 3px; 
+        font-family: 'Inter', sans-serif;
+    }
+    .doc-content pre code, .mac-terminal code { 
+        display: block; 
+        padding: 20px; 
+        color: #2dd4bf; 
+        font-size: 0.9em;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+    }
+    .doc-content code {
+        background: rgba(20,184,166,0.12); color: #2dd4bf; padding: 2px 6px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 0.875em;
+    }
+    
+  </style>
+
+<!-- Global Theme CSS -->
+<style>
+body.light-theme {
+    background-color: #f8fafc !important;
+    color: #0f172a !important;
+}
+.light-theme .bg-gray-950, .light-theme .bg-gray-900\/50, .light-theme .bg-black\/40, .light-theme .glass-card, .light-theme .glass, .light-theme .quiz-option {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    border-color: #e2e8f0 !important;
+}
+.light-theme .text-white { color: #0f172a !important; }
+.light-theme .text-gray-400, .light-theme .text-gray-500, .light-theme .text-gray-300 { color: #475569 !important; }
+.light-theme .terminal-block, .light-theme .doc-content pre { background: #f1f5f9 !important; border-color: #cbd5e1 !important; box-shadow: none !important; }
+.light-theme .terminal-bar, .light-theme .doc-content pre::before { background: #e2e8f0 !important; border-bottom: 1px solid #cbd5e1 !important; }
+.light-theme code.inline, .light-theme .highlight-box { background: rgba(20,184,166,0.1) !important; color: #0d9488 !important; }
+.light-theme .grid-bg { background-image: linear-gradient(rgba(20,184,166,0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(20,184,166,0.15) 1px, transparent 1px) !important; }
+.light-theme .doc-content h1, .light-theme .doc-content h3, .light-theme h2 { color: #0f172a !important; }
+.light-theme .doc-content p, .light-theme .doc-content ul, .light-theme .doc-content li { color: #334155 !important; }
+</style>
+</head>
+
+<body class="min-h-screen text-gray-100">
+
+  <!-- Navbar -->
+  <nav class="fixed top-0 w-full z-50 glass border-b border-teal-500/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-3 hover:opacity-80 transition-opacity">
+        <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-teal-400 to-cyan-600 flex items-center justify-center shadow-lg shadow-teal-500/30">
+          <span class="text-black font-black text-xs font-mono">N</span>
+        </div>
+        <span class="font-bold text-sm tracking-tight"><span class="text-teal-400">Nat</span><span class="text-white">IvyberNotes</span></span>
+      </a>
+      <div class="flex items-center gap-3 text-sm">
+        <a href="index.html" class="px-4 py-2 rounded-lg glass border border-teal-500/20 text-teal-400 hover:border-teal-400/40 transition-all font-medium">← Back to Dashboard</a>
+       <button onclick="toggleTheme()" class="w-8 h-8 rounded-full flex items-center justify-center bg-gray-800 text-white hover:bg-gray-700 transition-colors border border-gray-700 shadow-lg ml-2" title="Toggle Light/Dark Mode"><span id="theme-icon" class="text-sm">☀️</span></button> </div>
+    </div>
+  </nav>
+
+  <div class="grid-bg min-h-screen pt-16">
+    <!-- Hero -->
+    <div class="relative py-16 px-4 text-center overflow-hidden border-b border-gray-800/50">
+      <div class="absolute inset-0 bg-gradient-to-b from-teal-900/10 to-transparent pointer-events-none"></div>
+      <div class="relative max-w-4xl mx-auto">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono mb-6 bg-teal-500/10 text-teal-400 border border-teal-500/30 uppercase tracking-widest">Notes</span>
+        <div class="text-6xl mb-6 drop-shadow-2xl">📝</div>
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black text-white mb-6 tracking-tight">Module 3 Advanced Cli Utilities</h1>
+        <p class="text-gray-400 text-lg max-w-2xl mx-auto leading-relaxed">Module 3 Advanced CLI Utilities Privilege Escalation Session Date March 14, 2026 Program Track Cyber Operations Focus En...</p>
+      </div>
+    </div>
+
+    <div class="max-w-5xl mx-auto px-4 py-16">
+      <div class="glass-card rounded-3xl p-8 sm:p-12 doc-content shadow-2xl">
+        <h1>Module 3: Advanced CLI Utilities &amp; Privilege Escalation</h1>
+<p><strong>Session Date:</strong> March 14, 2026<br />
+<strong>Program Track:</strong> Cyber Operations<br />
+<strong>Focus:</strong> Enumeration, Power Tools, and Escalation Vectors</p>
+<hr />
+<h2>🔄 Knowledge Check</h2>
+<p>We began by reviewing the Linux FHS and the octal permission system. A solid grasp of where files live and who can access them is the prerequisite for advanced system analysis.</p>
+<hr />
+<h2>📈 Privilege Escalation (PrivEsc) Fundamentals</h2>
+<p>Privilege escalation is the act of exploiting a bug, design flaw, or configuration error in an operating system or software application to gain unauthorized access to resources that are normally protected from an application or user.</p>
+<h3>Escalation Vectors</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Vector</th>
+<th style="text-align: left;">Description</th>
+<th style="text-align: left;">Command to Audit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Vertical</strong></td>
+<td style="text-align: left;">Moving from a low-privilege user to <code>root</code>.</td>
+<td style="text-align: left;"><code>sudo -l</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Horizontal</strong></td>
+<td style="text-align: left;">Gaining access to another user's account at the same level.</td>
+<td style="text-align: left;"><code>ls -la /home</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>SUID/SGID</strong></td>
+<td style="text-align: left;">Binaries that run with the owner's privileges.</td>
+<td style="text-align: left;"><code>find / -perm -4000 -type f 2&gt;/dev/null</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Cron Jobs</strong></td>
+<td style="text-align: left;">Scheduled tasks running as a high-privilege user.</td>
+<td style="text-align: left;"><code>cat /etc/crontab</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Writable Scripts</strong></td>
+<td style="text-align: left;">Scripts run by root that can be modified by users.</td>
+<td style="text-align: left;"><code>find / -writable -type f 2&gt;/dev/null</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>🛠️ The Power User's Toolkit</h2>
+<h3>1. <code>sudo</code> (Superuser Do)</h3>
+<p>The primary tool for administrative tasks.
+*   <code>sudo -l</code>: <strong>Crucial.</strong> Lists the allowed (and forbidden) commands for the invoking user.
+*   <code>sudo -u &lt;user&gt; &lt;command&gt;</code>: Run a command as a specific user.
+*   <strong>Security Risk:</strong> <code>NOPASSWD</code> entries in <code>/etc/sudoers</code> are a common path to instant root access.</p>
+<h3>2. <code>grep</code> (Pattern Matching)</h3>
+<p>The "search engine" for file contents.
+*   <code>grep -i "secret" config.php</code>: Case-insensitive search.
+*   <code>grep -r "password" /var/www</code>: Recursive search through a directory.
+*   <code>grep -v "nologin" /etc/passwd</code>: Invert match (show users with a shell).
+*   <code>ps aux | grep "python"</code>: Filter process list for specific applications.</p>
+<h3>3. <code>find</code> (Filesystem Discovery)</h3>
+<p>Locate files based on metadata rather than content.
+*   <code>find . -name "*.conf"</code>: Find by extension.
+*   <code>find / -user root -perm -4000 2&gt;/dev/null</code>: Locate SUID binaries owned by root.
+*   <code>find /var/log -mtime -1</code>: Find logs modified in the last 24 hours.
+*   <code>find / -size +50M</code>: Identify large files (potential data exfiltration staging).</p>
+<h3>4. <code>strings</code> (Binary Analysis)</h3>
+<p>Extract human-readable text from non-text files.
+*   <code>strings suspicious_binary | grep -i "http"</code>: Look for C2 callback URLs.
+*   <code>strings -n 10 &lt;file&gt;</code>: Only show strings longer than 10 characters to reduce noise.</p>
+<hr />
+<h2>📝 Terminal-Based Text Editing</h2>
+<p>In a headless server environment, proficiency in a terminal editor is non-negotiable.</p>
+<h3><strong>Vim (The Professional Standard)</strong></h3>
+<ul>
+<li><strong>Modes:</strong> Normal (navigation/commands) and Insert (typing).</li>
+<li><strong>Commands:</strong><ul>
+<li><code>i</code>: Enter Insert mode.</li>
+<li><code>Esc</code>: Return to Normal mode.</li>
+<li><code>:wq</code>: Save and exit.</li>
+<li><code>:q!</code>: Exit without saving.</li>
+<li><code>dd</code>: Delete a line.</li>
+<li><code>/pattern</code>: Search for text.</li>
+</ul>
+</li>
+</ul>
+<h3><strong>Nano (The Quick Alternative)</strong></h3>
+<ul>
+<li><strong>Usage:</strong> <code>nano &lt;file&gt;</code></li>
+<li><strong>Commands:</strong> <code>Ctrl+O</code> (Save), <code>Ctrl+X</code> (Exit).</li>
+</ul>
+<hr />
+<h2>🚩 Practical Application: Enumeration</h2>
+<p>During the lab, we practiced "Living off the Land" (LotL) techniques—using built-in tools to gather intelligence.</p>
+<p><strong>Scenario:</strong> You have initial access as user <code>web-data</code>.
+1.  <strong>Who am I?</strong> <code>id</code>, <code>whoami</code>
+2.  <strong>What can I do?</strong> <code>sudo -l</code>
+3.  <strong>What's on the system?</strong> <code>ls -la /opt</code>, <code>ls -la /tmp</code>
+4.  <strong>Are there SUID files?</strong> <code>find / -perm -4000 -type f 2&gt;/dev/null</code>
+5.  <strong>Any interesting strings?</strong> <code>strings /usr/local/bin/custom_app</code></p>
+<hr />
+<h2>💡 Key Takeaways</h2>
+<ul>
+<li><strong>Enumeration is Key:</strong> 90% of privilege escalation is thorough enumeration.</li>
+<li><strong>Tool Synergy:</strong> Combine <code>find</code>, <code>grep</code>, and <code>strings</code> using pipes (<code>|</code>) for powerful analysis.</li>
+<li><strong>Vim Mastery:</strong> Being comfortable in Vim allows you to modify configs and write scripts on any Linux system.</li>
+</ul>
+<hr />
+<h2>📅 Action Items</h2>
+<ul>
+<li>[ ] Audit the <code>/etc/sudoers</code> file on a test machine.</li>
+<li>[ ] Practice finding and decoding Base64 strings using <code>strings</code> and <code>base64 -d</code>.</li>
+<li>[ ] Complete the "Vim Adventures" or a similar tutorial to build muscle memory.</li>
+<li>[ ] Push Module 3 notes to the repository.</li>
+</ul>
+      </div>
+    </div>
+  </div>
+
+
+<!-- Global Theme Logic -->
+<script>
+  function toggleTheme() {
+    document.body.classList.toggle('light-theme');
+    const isLight = document.body.classList.contains('light-theme');
+    localStorage.setItem('theme', isLight ? 'light' : 'dark');
+    const icon = document.getElementById('theme-icon');
+    if (icon) icon.textContent = isLight ? '🌙' : '☀️';
+  }
+  // Immediately apply theme before DOM full load to prevent flash
+  if (localStorage.getItem('theme') === 'light') {
+    document.body.classList.add('light-theme');
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    if (localStorage.getItem('theme') === 'light') {
+       const icon = document.getElementById('theme-icon');
+       if (icon) icon.textContent = '🌙';
+    }
+  });
+</script>
+</body>
+
+</html>

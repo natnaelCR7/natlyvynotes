@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NatIvyberNotes — Linux Mastery Course</title>
+  <meta name="description" content="Master Linux from scratch with NatIvyberNotes — comprehensive notes, practical examples, and interactive quizzes." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter','sans-serif'], mono: ['JetBrains Mono','monospace'] },
+          colors: {
+            cyber: { 50:'#f0fdf9', 100:'#ccfbef', 200:'#99f6e0', 300:'#5eead4', 400:'#2dd4bf', 500:'#14b8a6', 600:'#0d9488', 700:'#0f766e', 800:'#115e59', 900:'#134e4a' },
+            neon: { green:'#39ff14', cyan:'#00ffff', purple:'#bf5fff', yellow:'#ffe600' },
+            dark: { 900:'#030712', 800:'#0a0f1e', 700:'#0d1526', 600:'#111827', 500:'#1f2937' }
+          },
+          animation: { 'pulse-slow':'pulse 3s ease-in-out infinite', 'float':'float 6s ease-in-out infinite', 'glow':'glow 2s ease-in-out infinite alternate' },
+          keyframes: { float:{ '0%,100%':{ transform:'translateY(0px)' }, '50%':{ transform:'translateY(-10px)' } }, glow:{ from:{ textShadow:'0 0 5px #14b8a6' }, to:{ textShadow:'0 0 20px #14b8a6, 0 0 40px #14b8a6, 0 0 60px #14b8a6' } } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #030712; font-family: 'Inter', sans-serif; }
+    .grid-bg { background-image: linear-gradient(rgba(20,184,166,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(20,184,166,0.06) 1px, transparent 1px); background-size: 40px 40px; }
+    .glass { background: rgba(255,255,255,0.03); backdrop-filter: blur(12px); border: 1px solid rgba(20,184,166,0.15); }
+    .glass-card { background: linear-gradient(135deg, rgba(13,21,38,0.95) 0%, rgba(10,15,30,0.98) 100%); border: 1px solid rgba(20,184,166,0.2); }
+    .glow-text { text-shadow: 0 0 20px rgba(20,184,166,0.6), 0 0 40px rgba(20,184,166,0.3); }
+    .neon-border { box-shadow: 0 0 15px rgba(20,184,166,0.3), inset 0 0 15px rgba(20,184,166,0.05); }
+    .terminal { background: #0a0f0a; border: 1px solid #14b8a6; border-radius: 8px; font-family: 'JetBrains Mono', monospace; }
+    .module-card:hover { transform: translateY(-4px); box-shadow: 0 20px 60px rgba(20,184,166,0.25), 0 0 0 1px rgba(20,184,166,0.4); }
+    .module-card { transition: all 0.3s cubic-bezier(0.4,0,0.2,1); }
+    .badge { background: linear-gradient(135deg, rgba(20,184,166,0.15), rgba(20,184,166,0.05)); border: 1px solid rgba(20,184,166,0.3); }
+    @keyframes scanline { 0% { top: -10%; } 100% { top: 110%; } }
+    .scanline::after { content: ''; position: absolute; width: 100%; height: 2px; background: linear-gradient(transparent, rgba(20,184,166,0.1), transparent); animation: scanline 4s linear infinite; pointer-events: none; }
+    .hero-glow { background: radial-gradient(ellipse at 50% 50%, rgba(20,184,166,0.12) 0%, transparent 70%); }
+    .progress-bar { background: linear-gradient(90deg, #14b8a6, #2dd4bf, #5eead4); }
+  </style>
+
+<!-- Global Theme CSS -->
+<style>
+body.light-theme {
+    background-color: #f8fafc !important;
+    color: #0f172a !important;
+}
+.light-theme .bg-gray-950, .light-theme .bg-gray-900\/50, .light-theme .bg-black\/40, .light-theme .glass-card, .light-theme .glass, .light-theme .quiz-option {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    border-color: #e2e8f0 !important;
+}
+.light-theme .text-white { color: #0f172a !important; }
+.light-theme .text-gray-400, .light-theme .text-gray-500, .light-theme .text-gray-300 { color: #475569 !important; }
+.light-theme .terminal-block, .light-theme .doc-content pre { background: #f1f5f9 !important; border-color: #cbd5e1 !important; box-shadow: none !important; }
+.light-theme .terminal-bar, .light-theme .doc-content pre::before { background: #e2e8f0 !important; border-bottom: 1px solid #cbd5e1 !important; }
+.light-theme code.inline, .light-theme .highlight-box { background: rgba(20,184,166,0.1) !important; color: #0d9488 !important; }
+.light-theme .grid-bg { background-image: linear-gradient(rgba(20,184,166,0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(20,184,166,0.15) 1px, transparent 1px) !important; }
+.light-theme .doc-content h1, .light-theme .doc-content h3, .light-theme h2 { color: #0f172a !important; }
+.light-theme .doc-content p, .light-theme .doc-content ul, .light-theme .doc-content li { color: #334155 !important; }
+</style>
+</head>
+
+<body class="min-h-screen text-gray-100">
+
+  <!-- Navbar -->
+  <nav class="fixed top-0 w-full z-50 glass border-b border-teal-500/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-teal-400 to-cyan-600 flex items-center justify-center shadow-lg shadow-teal-500/30">
+            <span class="text-black font-black text-xs font-mono">N</span>
+          </div>
+          <span class="font-bold text-lg tracking-tight">
+            <span class="text-teal-400">Nat</span><span class="text-white">IvyberNotes</span>
+          </span>
+        </div>
+        <div class="hidden md:flex items-center gap-6 text-sm text-gray-400">
+          <a href="#modules" class="hover:text-teal-400 transition-colors">Dashboard</a>
+          <a href="linuxforhackers/index.html" class="hover:text-cyan-400 transition-colors font-medium text-cyan-500/70">Linux for Hackers</a>
+          <a href="../../iptool_tracker.html" class="hover:text-teal-400 transition-colors">IP Tool</a>
+          <a href="#about" class="hover:text-teal-400 transition-colors">About</a>
+          <a href="quiz.html" class="px-4 py-1.5 rounded-full bg-teal-500/10 border border-teal-500/30 text-teal-400 hover:bg-teal-500/20 transition-all font-medium">Practice Quiz</a>
+        </div>
+        <div class="md:hidden">
+          <a href="quiz.html" class="text-teal-400 text-sm">Quiz →</a>
+        </div>
+      </div>
+    </div>
+  <div class="fixed top-3 right-4 z-[99]"><button onclick="toggleTheme()" class="w-8 h-8 rounded-full flex items-center justify-center bg-gray-800 text-white hover:bg-gray-700 transition-colors border border-gray-700 shadow-lg ml-2" title="Toggle Light/Dark Mode"><span id="theme-icon" class="text-sm">☀️</span></button></div></nav>
+
+  <!-- Hero -->
+  <section class="relative min-h-screen flex items-center justify-center grid-bg overflow-hidden pt-16">
+    <div class="hero-glow absolute inset-0 pointer-events-none"></div>
+    <div class="absolute top-1/4 left-1/4 w-64 h-64 bg-teal-500/5 rounded-full blur-3xl animate-pulse-slow"></div>
+    <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-cyan-500/5 rounded-full blur-3xl animate-pulse-slow" style="animation-delay:1.5s"></div>
+
+    <div class="relative z-10 text-center px-4 max-w-5xl mx-auto">
+      <div class="inline-flex items-center gap-2 badge px-4 py-2 rounded-full text-sm text-teal-400 mb-8 animate-float">
+        <span class="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></span>
+        Linux Research Study Notes — INSA
+      </div>
+
+      <h1 class="text-5xl sm:text-6xl lg:text-8xl font-black tracking-tighter mb-6 leading-none">
+        <span class="block text-white">Nat<span class="text-teal-400 glow-text">Ivyber</span>Notes</span>
+        <span class="block text-2xl sm:text-3xl lg:text-4xl font-light text-gray-400 mt-4 tracking-wide">Linux Mastery Course</span>
+      </h1>
+
+      <p class="text-gray-400 text-lg sm:text-xl max-w-2xl mx-auto mb-12 leading-relaxed">
+        Comprehensive study notes covering <span class="text-teal-400 font-medium">Linux user management</span>, package systems, shell scripting, and command-line operators — with interactive quizzes on every topic.
+      </p>
+
+      <div class="flex flex-wrap justify-center gap-8 mb-12">
+        <div class="text-center">
+          <div class="text-3xl font-black text-teal-400 glow-text">6</div>
+          <div class="text-xs text-gray-500 uppercase tracking-widest mt-1">Modules</div>
+        </div>
+        <div class="w-px bg-gray-800 hidden sm:block"></div>
+        <div class="text-center">
+          <div class="text-3xl font-black text-teal-400 glow-text">60+</div>
+          <div class="text-xs text-gray-500 uppercase tracking-widest mt-1">Quiz Questions</div>
+        </div>
+        <div class="w-px bg-gray-800 hidden sm:block"></div>
+        <div class="text-center">
+          <div class="text-3xl font-black text-teal-400 glow-text">40+</div>
+          <div class="text-xs text-gray-500 uppercase tracking-widest mt-1">Commands</div>
+        </div>
+        <div class="w-px bg-gray-800 hidden sm:block"></div>
+        <div class="text-center">
+          <div class="text-3xl font-black text-teal-400 glow-text">100%</div>
+          <div class="text-xs text-gray-500 uppercase tracking-widest mt-1">Free</div>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <a href="#modules" class="px-8 py-4 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 text-black font-bold text-lg hover:from-teal-400 hover:to-cyan-400 transition-all shadow-lg shadow-teal-500/30 hover:-translate-y-0.5">
+          Start NatIvyberNotes →
+        </a>
+        <a href="linuxforhackers/index.html" class="px-8 py-4 rounded-xl border-2 border-cyan-500/50 text-cyan-400 font-bold text-lg hover:bg-cyan-500/10 hover:border-cyan-400 transition-all shadow-lg shadow-cyan-500/20 hover:-translate-y-0.5">
+          Start "Linux for Hackers" 🚀
+        </a>
+      </div>
+      <div class="mt-6 flex justify-center">
+        <a href="quiz.html" class="px-6 py-2 rounded-full glass border border-teal-500/30 text-teal-400 font-medium text-sm hover:border-teal-400/60 hover:bg-teal-500/10 transition-all">
+          Or Take a Practice Quiz
+        </a>
+      </div>
+
+      <!-- Terminal preview -->
+      <div class="mt-16 max-w-2xl mx-auto terminal p-4 text-left shadow-2xl shadow-black/50">
+        <div class="flex gap-2 mb-3">
+          <div class="w-3 h-3 rounded-full bg-red-500/80"></div>
+          <div class="w-3 h-3 rounded-full bg-yellow-500/80"></div>
+          <div class="w-3 h-3 rounded-full bg-green-500/80"></div>
+          <span class="ml-2 text-gray-500 text-xs">terminal — bash</span>
+        </div>
+        <div class="text-sm space-y-1" id="typewriter">
+          <p><span class="text-teal-400">user@linux</span><span class="text-gray-500">:</span><span class="text-blue-400">~</span><span class="text-gray-500">$</span> <span class="text-white" id="tw-text"></span><span class="animate-pulse text-teal-400" id="tw-cursor">▌</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modules section -->
+  <section id="modules" class="py-24 px-4">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-12">
+        <span class="text-teal-400 text-sm font-mono uppercase tracking-widest">Dashboard</span>
+        <h2 class="text-4xl sm:text-5xl font-black text-white mt-3 mb-4">Course <span class="text-teal-400">Content</span></h2>
+        <p class="text-gray-500 max-w-xl mx-auto">Explore all resources extracted directly from our course documents. Filter by category to find what you need.</p>
+      </div>
+
+      <!-- Tabs -->
+      <div class="flex flex-wrap items-center justify-center gap-4 mb-12" id="module-tabs">
+        <button data-tab="All" class="filter-btn px-6 py-2 rounded-full font-bold transition-all bg-teal-500/20 text-teal-400 border border-teal-500/50">Random / All</button>
+        <button data-tab="Notes" class="filter-btn px-6 py-2 rounded-full font-bold transition-all glass text-gray-400 hover:text-white border-transparent">Notes</button>
+        <button data-tab="Labs" class="filter-btn px-6 py-2 rounded-full font-bold transition-all glass text-gray-400 hover:text-white border-transparent">Labs</button>
+        <button data-tab="Assignments" class="filter-btn px-6 py-2 rounded-full font-bold transition-all glass text-gray-400 hover:text-white border-transparent">Assignments</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="modules-container">
+        <!-- Injected via JS -->
+      </div>
+
+      <!-- Master Quiz CTA -->
+      <div class="mt-12 glass-card rounded-2xl p-8 text-center neon-border">
+        <div class="text-4xl mb-4">🏆</div>
+        <h3 class="text-2xl font-black text-white mb-3">Master Quiz</h3>
+        <p class="text-gray-500 mb-6 max-w-md mx-auto">Think you know Linux? Test all 6 modules with our comprehensive quiz covering every topic.</p>
+        <a href="quiz.html" class="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-gradient-to-r from-teal-500 to-cyan-500 text-black font-bold text-lg hover:from-teal-400 hover:to-cyan-400 transition-all shadow-lg shadow-teal-500/30">
+          Start Master Quiz →
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section id="about" class="py-20 px-4 border-t border-gray-800/50">
+    <div class="max-w-4xl mx-auto text-center">
+      <span class="text-teal-400 text-sm font-mono uppercase tracking-widest">About This Course</span>
+      <h2 class="text-3xl sm:text-4xl font-black text-white mt-3 mb-6">Built from <span class="text-teal-400">Research Notes</span></h2>
+      <p class="text-gray-400 leading-relaxed text-lg mb-6">
+        NatIvyberNotes is based on the <strong class="text-white">Linux Research Quiz — Comprehensive Notes</strong>, a detailed study guide covering fundamental Linux concepts for beginners and intermediate users. Every command is explained word by word, every concept clarified with real examples.
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mt-10">
+        <div class="glass rounded-xl p-6">
+          <div class="text-3xl mb-3">📖</div>
+          <h4 class="font-bold text-white mb-2">Deep Explanations</h4>
+          <p class="text-gray-500 text-sm">Every flag, every command broken down character by character.</p>
+        </div>
+        <div class="glass rounded-xl p-6">
+          <div class="text-3xl mb-3">💻</div>
+          <h4 class="font-bold text-white mb-2">Real Commands</h4>
+          <p class="text-gray-500 text-sm">Copy-paste ready commands with full context and examples.</p>
+        </div>
+        <div class="glass rounded-xl p-6">
+          <div class="text-3xl mb-3">🎯</div>
+          <h4 class="font-bold text-white mb-2">Quiz Practice</h4>
+          <p class="text-gray-500 text-sm">Test your knowledge after each module with practical questions.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-gray-800/50 py-8 px-4 text-center">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex items-center justify-center gap-2 mb-3">
+        <div class="w-6 h-6 rounded-md bg-gradient-to-br from-teal-400 to-cyan-600 flex items-center justify-center">
+          <span class="text-black font-black text-xs font-mono">N</span>
+        </div>
+        <span class="font-bold text-white">NatIvyberNotes</span>
+      </div>
+      <p class="text-gray-600 text-sm">© 2026 NatIvyberNotes — Based on Linux Research Quiz Comprehensive Notes</p>
+    </div>
+  </footer>
+
+  <script>
+    const lines = [
+      'sudo useradd -m student',
+      'sudo apt update && sudo apt upgrade',
+      'chmod +x install.sh && ./install.sh',
+      'ls -la | grep ".sh"',
+      'cat /etc/passwd | grep root',
+      'echo $SHELL'
+    ];
+    let lineIdx = 0, charIdx = 0;
+    const twText = document.getElementById('tw-text');
+    function typeNext() {
+      const line = lines[lineIdx];
+      if (charIdx < line.length) {
+        twText.textContent += line[charIdx++];
+        setTimeout(typeNext, 60 + Math.random() * 40);
+      } else {
+        setTimeout(() => {
+          twText.textContent = '';
+          charIdx = 0;
+          lineIdx = (lineIdx + 1) % lines.length;
+          typeNext();
+        }, 2000);
+      }
+    }
+    typeNext();
+  </script>
+
+  <script>
+    const contentData = [{"category": "Notes", "title": "Module 1 Linux Fundamentals", "snippet": "Module 1 Introduction to Linux System Orientation Session Date March 7, 2026 Program Track Cyber Operations Duration Ful...", "tags": ["linux", "osi", "bash", "cli"], "icon": "\ud83d\udcdd", "url": "doc_module_1_linux_fundamentals.html", "ext": "md"}, {"category": "Notes", "title": "Module 2 System Ops And Access Control", "snippet": "Module 2 System Operations Access Control Session Date March 8, 2026 Program Track Cyber Operations Focus Permissions, C...", "tags": ["linux", "bash", "cli", "security"], "icon": "\ud83d\udcdd", "url": "doc_module_2_system_ops_and_access_control.html", "ext": "md"}, {"category": "Notes", "title": "Module 3 Advanced Cli Utilities", "snippet": "Module 3 Advanced CLI Utilities Privilege Escalation Session Date March 14, 2026 Program Track Cyber Operations Focus En...", "tags": ["linux", "osi", "shell", "cli"], "icon": "\ud83d\udcdd", "url": "doc_module_3_advanced_cli_utilities.html", "ext": "md"}, {"category": "Notes", "title": "Networking Guide 2026", "snippet": "NETWORKING THE OSI MODEL A Complete Study Guide for Cyber Operations Alex Rivera Cyber Defense Incident Response 2026 CO...", "tags": ["networking", "osi"], "icon": "\ud83d\udcdd", "url": "doc_networking_guide_2026.html", "ext": "docx"}, {"category": "Notes", "title": "Networking Guide 2026", "snippet": "NETWORKING THE OSI MODEL A Complete Study Guide for Cyber Operations Alex Rivera Cyber Defense Incident Response 2026 CO...", "tags": ["networking", "osi", "cli", "security"], "icon": "\ud83d\udcdd", "url": "doc_networking_guide_2026.html", "ext": "md"}, {"category": "Notes", "title": "Osi 7 Layers Transmission Guide", "snippet": "THE OSI MODEL 7 Phases of Data Transmission 7 APPLICATION HTTP HTTPS FTP SMTP DNS Data 6 PRESENTATION SSLTLS JPEG ASCII ...", "tags": ["osi", "security", "packet"], "icon": "\ud83d\udcd5", "url": "doc_osi_7_layers_transmission_guide.html", "ext": "pdf"}, {"category": "Notes", "title": "Subnet Masking Guide", "snippet": "Subnet Masking A Complete Technical Guide What It Is How It Works Components Security Threats Table of Contents 1. What ...", "tags": ["networking", "subnet", "security", "packet"], "icon": "\ud83d\udcd5", "url": "doc_subnet_masking_guide.html", "ext": "pdf"}, {"category": "Labs", "title": "Ctf Writeup 01", "snippet": "CTF Writeup System Enumeration Flag Discovery Challenge Name Payload Analysis 01 Date March 8, 2026 Category Linux Foren...", "tags": ["linux", "ctf", "bash", "cli"], "icon": "\ud83d\udd2c", "url": "doc_ctf_writeup_01.html", "ext": "md"}, {"category": "Labs", "title": "Homework", "snippet": "Homework Answers . The Full Reset Question A le currently has rwxrxrx permissions. You want to change it so the Owner ha...", "tags": ["lab"], "icon": "\ud83d\udcd5", "url": "doc_homework.html", "ext": "pdf"}, {"category": "Labs", "title": "Insanotes Preview", "snippet": "Resource document for Insanotes Preview", "tags": ["lab"], "icon": "\ud83d\uddbc\ufe0f", "url": "doc_insanotes_preview.html", "ext": "png"}, {"category": "Labs", "title": "Linux Research Enhanced", "snippet": "Linux Research Enhanced Lab Documentation The comprehensive Linux Research Quiz and study guide module has been updated ...", "tags": ["linux", "shell"], "icon": "\ud83d\udd2c", "url": "doc_linux_research_enhanced.html", "ext": "md"}, {"category": "Labs", "title": "Linux Research Enhanced 260322 094733", "snippet": "Linux Research Quiz Comprehensive NotesDetailed explanations of Linux concepts, terminology, and practical commands Tabl...", "tags": ["linux", "shell"], "icon": "\ud83d\udcd5", "url": "doc_linux_research_enhanced_260322_094733.html", "ext": "pdf"}, {"category": "Labs", "title": "Stego Challenge Analysis", "snippet": "Steganography Challenge Hidden Data Analysis Challenge Name Image Forensics 02 Date March 22, 2026 Category Digital Fore...", "tags": ["bash"], "icon": "\ud83d\udd2c", "url": "doc_stego_challenge_analysis.html", "ext": "md"}, {"category": "Assignments", "title": "Cli Mastery Log", "snippet": "CLI Mastery Log Practical Exercises Track Cyber Operations Program 2026 Cyber Talent Program Objective Building speed an...", "tags": ["linux", "osi", "stego", "bash"], "icon": "\ud83d\udccb", "url": "doc_cli_mastery_log.html", "ext": "md"}];
+    const container = document.getElementById('modules-container');
+    const tabs = document.querySelectorAll('.filter-btn');
+
+    function renderCards(items) {
+      container.innerHTML = '';
+      items.forEach((item, index) => {
+        let colorTheme = 'teal';
+        if(item.category === 'Labs') colorTheme = 'cyan';
+        if(item.category === 'Assignments') colorTheme = 'purple';
+
+        let tagsHtml = item.tags.map(tag => 
+          `<span class="text-xs bg-dark-600 border border-gray-700 text-gray-400 px-2 py-0.5 rounded font-mono">${tag.toUpperCase()}</span>`
+        ).join('');
+
+        const card = document.createElement('a');
+        card.href = item.url;
+        card.className = `module-card glass-card rounded-2xl p-6 block group neon-border`;
+        card.style.animation = `float 6s ease-in-out infinite`;
+        card.style.animationDelay = `${index * 0.2}s`;
+        
+        card.innerHTML = `
+          <div class="flex items-start justify-between mb-4">
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-${colorTheme}-500/20 to-${colorTheme}-600/10 border border-${colorTheme}-500/30 flex items-center justify-center text-2xl">${item.icon}</div>
+            <span class="text-xs font-mono text-${colorTheme}-400 bg-${colorTheme}-400/10 px-2 py-1 rounded-full border border-${colorTheme}-400/20">${item.category.toUpperCase()}</span>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-2 group-hover:text-${colorTheme}-400 transition-colors">${item.title}</h3>
+          <p class="text-gray-500 text-sm mb-4 leading-relaxed">${item.snippet}</p>
+          <div class="flex flex-wrap gap-2 mb-4">
+            ${tagsHtml}
+          </div>
+          <div class="flex items-center justify-between text-xs text-gray-600 mt-auto">
+            <span>Hover to view</span>
+            <span class="text-${colorTheme}-400 group-hover:translate-x-1 transition-transform inline-block">→</span>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function shuffleArray(array) {
+        let arr = [...array];
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function updateActiveTab(selectedTab) {
+      tabs.forEach(tab => {
+        if(tab.getAttribute('data-tab') === selectedTab) {
+          tab.className = 'filter-btn px-6 py-2 rounded-full font-bold transition-all bg-teal-500/20 text-teal-400 border border-teal-500/50';
+        } else {
+          tab.className = 'filter-btn px-6 py-2 rounded-full font-bold transition-all glass text-gray-400 hover:text-white border-transparent';
+        }
+      });
+    }
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const category = tab.getAttribute('data-tab');
+        updateActiveTab(category);
+        if (category === 'All') {
+          renderCards(shuffleArray(contentData).slice(0, 9)); // showing 9 random ones
+        } else {
+          const filtered = contentData.filter(item => item.category === category);
+          renderCards(filtered);
+        }
+      });
+    });
+
+    // Initial load: Randomize and show 9 cards
+    renderCards(shuffleArray(contentData).slice(0, 9));
+  </script>
+
+<!-- Global Theme Logic -->
+<script>
+  function toggleTheme() {
+    document.body.classList.toggle('light-theme');
+    const isLight = document.body.classList.contains('light-theme');
+    localStorage.setItem('theme', isLight ? 'light' : 'dark');
+    const icon = document.getElementById('theme-icon');
+    if (icon) icon.textContent = isLight ? '🌙' : '☀️';
+  }
+  // Immediately apply theme before DOM full load to prevent flash
+  if (localStorage.getItem('theme') === 'light') {
+    document.body.classList.add('light-theme');
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    if (localStorage.getItem('theme') === 'light') {
+       const icon = document.getElementById('theme-icon');
+       if (icon) icon.textContent = '🌙';
+    }
+  });
+</script>
+</body>
+
+
+</html>

@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subnet Masking Guide — NatIvyberNotes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter','sans-serif'], mono: ['JetBrains Mono','monospace'] },
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #030712; font-family: 'Inter', sans-serif; }
+    .grid-bg { background-image: linear-gradient(rgba(20,184,166,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(20,184,166,0.04) 1px, transparent 1px); background-size: 40px 40px; }
+    .glass { background: rgba(255,255,255,0.03); backdrop-filter: blur(12px); border: 1px solid rgba(20,184,166,0.12); }
+    .glass-card { background: linear-gradient(135deg, rgba(13,21,38,0.95) 0%, rgba(10,15,30,0.98) 100%); border: 1px solid rgba(20,184,166,0.15); }
+    
+    /* Document typography */
+    .doc-content h1 { font-size: 2.5rem; font-weight: 900; color: #fff; margin-bottom: 1.5rem; }
+    .doc-content h2 { font-size: 1.8rem; font-weight: 700; color: #2dd4bf; margin-top: 2rem; margin-bottom: 1rem; border-bottom: 1px solid rgba(45,212,191,0.2); padding-bottom: 0.5rem; }
+    .doc-content h3 { font-size: 1.4rem; font-weight: 600; color: #fff; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+    .doc-content p { color: #9ca3af; line-height: 1.7; margin-bottom: 1.25rem; }
+    .doc-content ul { list-style-type: disc; padding-left: 1.5rem; color: #9ca3af; margin-bottom: 1.25rem; }
+    .doc-content ol { list-style-type: decimal; padding-left: 1.5rem; color: #9ca3af; margin-bottom: 1.25rem; }
+    .doc-content li { margin-bottom: 0.5rem; }
+    
+    /* Macbook Terminal Styling for all pre/code blocks */
+    .doc-content pre, .mac-terminal { 
+        background: #05100a; 
+        border: 1px solid #14b8a6; 
+        border-radius: 10px; 
+        font-family: 'JetBrains Mono', monospace; 
+        overflow: hidden; 
+        margin: 2rem 0;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .doc-content pre::before, .mac-terminal::before { 
+        content: '🔴 🟡 🟢   Terminal Viewer'; 
+        display: block; 
+        background: #0a1a10; 
+        border-bottom: 1px solid #14b8a633; 
+        padding: 10px 16px; 
+        font-size: 12px; 
+        color: #6b7280; 
+        letter-spacing: 3px; 
+        font-family: 'Inter', sans-serif;
+    }
+    .doc-content pre code, .mac-terminal code { 
+        display: block; 
+        padding: 20px; 
+        color: #2dd4bf; 
+        font-size: 0.9em;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+    }
+    .doc-content code {
+        background: rgba(20,184,166,0.12); color: #2dd4bf; padding: 2px 6px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 0.875em;
+    }
+    
+  </style>
+
+<!-- Global Theme CSS -->
+<style>
+body.light-theme {
+    background-color: #f8fafc !important;
+    color: #0f172a !important;
+}
+.light-theme .bg-gray-950, .light-theme .bg-gray-900\/50, .light-theme .bg-black\/40, .light-theme .glass-card, .light-theme .glass, .light-theme .quiz-option {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    border-color: #e2e8f0 !important;
+}
+.light-theme .text-white { color: #0f172a !important; }
+.light-theme .text-gray-400, .light-theme .text-gray-500, .light-theme .text-gray-300 { color: #475569 !important; }
+.light-theme .terminal-block, .light-theme .doc-content pre { background: #f1f5f9 !important; border-color: #cbd5e1 !important; box-shadow: none !important; }
+.light-theme .terminal-bar, .light-theme .doc-content pre::before { background: #e2e8f0 !important; border-bottom: 1px solid #cbd5e1 !important; }
+.light-theme code.inline, .light-theme .highlight-box { background: rgba(20,184,166,0.1) !important; color: #0d9488 !important; }
+.light-theme .grid-bg { background-image: linear-gradient(rgba(20,184,166,0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(20,184,166,0.15) 1px, transparent 1px) !important; }
+.light-theme .doc-content h1, .light-theme .doc-content h3, .light-theme h2 { color: #0f172a !important; }
+.light-theme .doc-content p, .light-theme .doc-content ul, .light-theme .doc-content li { color: #334155 !important; }
+</style>
+</head>
+
+<body class="min-h-screen text-gray-100">
+
+  <!-- Navbar -->
+  <nav class="fixed top-0 w-full z-50 glass border-b border-teal-500/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-3 hover:opacity-80 transition-opacity">
+        <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-teal-400 to-cyan-600 flex items-center justify-center shadow-lg shadow-teal-500/30">
+          <span class="text-black font-black text-xs font-mono">N</span>
+        </div>
+        <span class="font-bold text-sm tracking-tight"><span class="text-teal-400">Nat</span><span class="text-white">IvyberNotes</span></span>
+      </a>
+      <div class="flex items-center gap-3 text-sm">
+        <a href="index.html" class="px-4 py-2 rounded-lg glass border border-teal-500/20 text-teal-400 hover:border-teal-400/40 transition-all font-medium">← Back to Dashboard</a>
+       <button onclick="toggleTheme()" class="w-8 h-8 rounded-full flex items-center justify-center bg-gray-800 text-white hover:bg-gray-700 transition-colors border border-gray-700 shadow-lg ml-2" title="Toggle Light/Dark Mode"><span id="theme-icon" class="text-sm">☀️</span></button> </div>
+    </div>
+  </nav>
+
+  <div class="grid-bg min-h-screen pt-16">
+    <!-- Hero -->
+    <div class="relative py-16 px-4 text-center overflow-hidden border-b border-gray-800/50">
+      <div class="absolute inset-0 bg-gradient-to-b from-teal-900/10 to-transparent pointer-events-none"></div>
+      <div class="relative max-w-4xl mx-auto">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono mb-6 bg-teal-500/10 text-teal-400 border border-teal-500/30 uppercase tracking-widest">Notes</span>
+        <div class="text-6xl mb-6 drop-shadow-2xl">📕</div>
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black text-white mb-6 tracking-tight">Subnet Masking Guide</h1>
+        <p class="text-gray-400 text-lg max-w-2xl mx-auto leading-relaxed">Subnet Masking A Complete Technical Guide What It Is How It Works Components Security Threats Table of Contents 1. What ...</p>
+      </div>
+    </div>
+
+    <div class="max-w-5xl mx-auto px-4 py-16">
+      <div class="glass-card rounded-3xl p-8 sm:p-12 doc-content shadow-2xl">
+        <pre class='mac-terminal'><code>Subnet Masking
+ A Complete Technical Guide
+ What It Is · How It Works · Components · Security Threats
+Table of Contents
+1. What Is Subnet Masking?
+2
+2. How Subnetting Works
+3
+3. Key Components
+4
+4. CIDR Notation & Common Masks
+5
+5. Subnet Calculation Example
+6
+6. Security Attacks on Subnets
+7
+7. Defence Best Practices
+8
+
+
+1. What Is Subnet Masking?
+Subnet masking is a technique used in IP networking to divide a larger network into smaller, more
+manageable sub-networks (subnets). A subnet mask is a 32-bit number that works alongside an IP address
+to determine which portion of the address identifies the network and which portion identifies the individual
+host.
+Simple Analogy: Think of an IP address like a postal address. The subnet mask acts like the distinction
+between the city/postcode (network part) and the house number (host part). Devices in the same subnet
+are on the same 'street' and can communicate directly without a router.
+Why Do We Need Subnetting?
+Without subnetting, every device on the internet would compete for addresses in one enormous, flat network
+— causing massive broadcast traffic, poor security, and IP address exhaustion. Subnetting solves this by:
+Conserving IP addresses
+Allocate only the addresses a subnet actually needs.
+Reducing broadcast traffic
+Broadcasts stay within a subnet and do not flood the whole network.
+Improving security
+Segments isolate sensitive systems from general traffic.
+Simplifying management
+Smaller networks are easier to troubleshoot and administer.
+Enabling routing
+Routers use subnet info to forward packets efficiently.
+
+
+2. How Subnetting Works
+Subnetting is performed using binary arithmetic. Both the IP address and the subnet mask are expressed
+as 32-bit binary numbers. A logical AND operation between the two reveals the Network Address — the
+identifier for the subnet.
+The Bitwise AND Operation
+Each bit of the IP address is AND-ed with the corresponding bit of the subnet mask:
+Field
+Decimal
+Binary
+IP Address
+192.168.10.5
+11000000.10101000.00001010.00000101
+Subnet Mask
+255.255.255.0
+11111111.11111111.11111111.00000000
+AND Result
+192.168.10.0
+11000000.10101000.00001010.00000000
+Understanding the Mask Bits
+The mask is always a contiguous block of 1s followed by 0s. The 1-bits identify the network portion; the
+0-bits identify the host portion.
+1-bits (Network)
+0-bits (Host)
+Fixed — same for all devices in the subnet
+Variable — unique for each device in the subnet
+Determined by ISP or network admin
+Number of hosts = 2n − 2 (n = host bits)
+
+
+3. Key Components of Subnetting
+IP Address
+A 32-bit (IPv4) or 128-bit (IPv6) numerical label assigned to each device on a
+network. Example: 192.168.1.100. Every IP address has a network part and a
+host part, determined by the subnet mask.
+Subnet Mask
+A 32-bit number where 1-bits mark the network portion and 0-bits mark the host
+portion. Example: 255.255.255.0. Applied via AND operation to extract the
+network address.
+Network Address
+The first address in a subnet — all host bits are 0. Example: 192.168.1.0. Used
+to identify the subnet itself; not assigned to any device.
+Broadcast Address
+The last address in a subnet — all host bits are 1. Example: 192.168.1.255.
+Packets sent here reach every host in the subnet. Also not assignable to
+individual devices.
+Host Range
+All addresses between the network address and the broadcast address.
+Example: 192.168.1.1 – 192.168.1.254 (254 usable hosts for /24).
+Gateway / Router
+A device (usually the first or last usable host address) that forwards packets
+between subnets or to the internet. Example: 192.168.1.1.
+CIDR Prefix Length
+A shorthand for the subnet mask — the count of leading 1-bits. Example: /24 =
+255.255.255.0, /16 = 255.255.0.0. Written as IP/prefix: 192.168.1.0/24.
+
+
+4. CIDR Notation & Common Subnet Masks
+Classless Inter-Domain Routing (CIDR) replaced the old Class A/B/C system. It expresses the mask as a
+prefix length — the number of bits set to 1.
+CIDR
+Subnet Mask
+Hosts/Subnet
+Wildcard Mask
+Typical Use
+/8
+255.0.0.0
+16,777,214
+0.255.255.255
+Large ISP / enterprise
+/16
+255.255.0.0
+65,534
+0.0.255.255
+Campus / large org
+/24
+255.255.255.0
+254
+0.0.0.255
+Office LAN (most common)
+/25
+255.255.255.128
+126
+0.0.0.127
+Medium dept segment
+/26
+255.255.255.192
+62
+0.0.0.63
+Small team segment
+/27
+255.255.255.224
+30
+0.0.0.31
+Point-to-point links
+/28
+255.255.255.240
+14
+0.0.0.15
+Small device cluster
+/30
+255.255.255.252
+2
+0.0.0.3
+Router WAN links
+/32
+255.255.255.255
+1 (host)
+0.0.0.0
+Loopback / static route
+Tip: To calculate hosts per subnet: 2n − 2, where n is the number of host bits (32 minus prefix length).
+We subtract 2 to exclude the network and broadcast addresses.
+
+
+5. Subnet Calculation — Worked Example
+Scenario: You are given the network 172.16.0.0/20 and need to identify all key values.
+Given
+IP: 172.16.0.0 Prefix: /20 Mask bits = 20 network, 12 host
+Subnet Mask
+255.255.240.0 (20 ones:
+11111111.11111111.11110000.00000000)
+Network Address
+172.16.0.0 (all host bits = 0)
+Broadcast Address
+172.16.15.255 (all host bits = 1)
+Host Range
+172.16.0.1 → 172.16.15.254
+Total Hosts
+2^12 = 4,096 → 4,094 usable hosts
+Wildcard Mask
+0.0.15.255
+
+
+6. Security Attacks on Subnets
+Although subnetting is primarily a network-organisation technique, improperly configured subnets can
+expose networks to a variety of attacks. Below are the most significant threats.
+Subnet Scanning / Reconnaissance
+Attackers use tools such as Nmap or Masscan to scan entire subnets, discovering live hosts, open
+ports, and running services. This is often the first phase of a targeted attack. VLSM and RFC 1918
+private addressing limit exposure, but internal threats remain.
+Defence: Block ICMP/port-sweeps at perimeter; deploy IDS/IPS; use network segmentation.
+IP Spoofing
+An attacker forges the source IP address in packets to impersonate a trusted host within a subnet.
+This can bypass access control lists (ACLs) that permit traffic only from known subnet ranges,
+enabling unauthorised access or facilitating DDoS amplification attacks.
+Defence: Enable ingress/egress filtering (BCP38); use anti-spoofing ACLs on border routers.
+Subnet Broadcast Amplification (Smurf Attack)
+ICMP Echo Requests are sent to the subnet broadcast address with a spoofed source IP (the victim).
+Every host in the subnet replies to the victim, amplifying traffic massively. A /24 subnet can generate
+254x amplification.
+Defence: Disable directed broadcast on routers; block ICMP at perimeter.
+VLAN Hopping
+In switched environments, subnets are often mapped to VLANs. Switch Spoofing (pretending to be a
+trunk port) or Double Tagging (nesting 802.1Q headers) can allow an attacker to send traffic into a
+VLAN/subnet they should have no access to.
+Defence: Disable auto-trunking; explicitly assign all access ports; use native VLAN 999+.
+ARP Poisoning / ARP Spoofing
+Within a subnet, ARP maps IP addresses to MAC addresses without authentication. An attacker
+broadcasts false ARP replies to associate their MAC with a gateway IP, redirecting all subnet traffic
+through their machine (Man-in-the-Middle).
+Defence: Enable Dynamic ARP Inspection (DAI) on switches; use static ARP entries for gateways.
+
+
+DHCP Starvation & Rogue DHCP
+DHCP Starvation floods the DHCP server with requests using spoofed MACs, exhausting the address
+pool and denying service to legitimate hosts. A Rogue DHCP server then assigns attacker-controlled
+gateway/DNS settings, enabling man-in-the-middle attacks.
+Defence: Enable DHCP Snooping on switches; apply port security and rate-limiting.
+Route Injection / BGP Hijacking
+Malicious or misconfigured routers advertise falsified subnet routes, causing traffic destined for a
+target subnet to be misdirected through attacker-controlled infrastructure. BGP hijacking has caused
+large-scale internet outages.
+Defence: Deploy RPKI (Route Origin Validation); filter BGP announcements; use prefix lists.
+DoS via Broadcast Storm
+Network loops (physical or logical) cause broadcast frames to circulate indefinitely within a subnet,
+consuming all available bandwidth and CPU. Misconfigured subnets exacerbate this.
+Defence: Enable Spanning Tree Protocol (STP); use storm-control on switch ports.
+
+
+7. Defence Best Practices
+A well-designed subnetting strategy is itself a security control. Combined with the measures below, it forms
+a robust network defence posture.
+1. Network Segmentation
+Separate sensitive systems (servers, OT/SCADA, IoT) into dedicated
+subnets with strict inter-subnet ACLs. Compromising one segment should
+not automatically grant access to others.
+2. Principle of Least
+Privilege on ACLs
+Only permit traffic that is explicitly required between subnets. Deny all
+else. Review and audit ACLs quarterly.
+3. Use Private Address
+Space (RFC 1918)
+192.168.x.x, 172.16–31.x.x, 10.x.x.x are not routable on the internet,
+reducing direct external exposure. Combine with NAT at the perimeter.
+4. Dynamic ARP Inspection
+(DAI) & DHCP Snooping
+Switch-level features that validate ARP replies and DHCP messages,
+blocking the most common Layer-2 attacks within subnets.
+5. Network Monitoring &
+IDS/IPS
+Deploy intrusion detection at subnet boundaries. Alert on port scans,
+unusual broadcast traffic, and unexpected ARP updates.
+6. RPKI & Route Filtering
+Validate BGP route origins with Resource Public Key Infrastructure to
+prevent route injection and prefix hijacking.
+7. VPN & Encryption
+Encrypt traffic between subnets carrying sensitive data, especially across
+WAN links. Assume any subnet can be eavesdropped.
+8. Regular Audits & Patch
+Management
+Periodically review subnet design, ACL rules, and firmware on
+routers/switches. Unpatched network devices are a leading attack vector.
+Summary: Subnet masking is foundational to modern IP networking — it controls how traffic flows,
+isolates broadcast domains, and forms the basis of network security architecture. Understanding
+subnetting deeply, from binary arithmetic to CIDR to the attacks that exploit misconfigured subnets, is
+essential knowledge for any network engineer or security professional.
+ Subnet Masking — Complete Technical Guide
+ For educational and professional reference purposes.
+
+
+</code></pre>
+      </div>
+    </div>
+  </div>
+
+
+<!-- Global Theme Logic -->
+<script>
+  function toggleTheme() {
+    document.body.classList.toggle('light-theme');
+    const isLight = document.body.classList.contains('light-theme');
+    localStorage.setItem('theme', isLight ? 'light' : 'dark');
+    const icon = document.getElementById('theme-icon');
+    if (icon) icon.textContent = isLight ? '🌙' : '☀️';
+  }
+  // Immediately apply theme before DOM full load to prevent flash
+  if (localStorage.getItem('theme') === 'light') {
+    document.body.classList.add('light-theme');
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    if (localStorage.getItem('theme') === 'light') {
+       const icon = document.getElementById('theme-icon');
+       if (icon) icon.textContent = '🌙';
+    }
+  });
+</script>
+</body>
+
+</html>

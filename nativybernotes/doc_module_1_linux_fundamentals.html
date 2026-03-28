@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module 1 Linux Fundamentals — NatIvyberNotes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter','sans-serif'], mono: ['JetBrains Mono','monospace'] },
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #030712; font-family: 'Inter', sans-serif; }
+    .grid-bg { background-image: linear-gradient(rgba(20,184,166,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(20,184,166,0.04) 1px, transparent 1px); background-size: 40px 40px; }
+    .glass { background: rgba(255,255,255,0.03); backdrop-filter: blur(12px); border: 1px solid rgba(20,184,166,0.12); }
+    .glass-card { background: linear-gradient(135deg, rgba(13,21,38,0.95) 0%, rgba(10,15,30,0.98) 100%); border: 1px solid rgba(20,184,166,0.15); }
+    
+    /* Document typography */
+    .doc-content h1 { font-size: 2.5rem; font-weight: 900; color: #fff; margin-bottom: 1.5rem; }
+    .doc-content h2 { font-size: 1.8rem; font-weight: 700; color: #2dd4bf; margin-top: 2rem; margin-bottom: 1rem; border-bottom: 1px solid rgba(45,212,191,0.2); padding-bottom: 0.5rem; }
+    .doc-content h3 { font-size: 1.4rem; font-weight: 600; color: #fff; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+    .doc-content p { color: #9ca3af; line-height: 1.7; margin-bottom: 1.25rem; }
+    .doc-content ul { list-style-type: disc; padding-left: 1.5rem; color: #9ca3af; margin-bottom: 1.25rem; }
+    .doc-content ol { list-style-type: decimal; padding-left: 1.5rem; color: #9ca3af; margin-bottom: 1.25rem; }
+    .doc-content li { margin-bottom: 0.5rem; }
+    
+    /* Macbook Terminal Styling for all pre/code blocks */
+    .doc-content pre, .mac-terminal { 
+        background: #05100a; 
+        border: 1px solid #14b8a6; 
+        border-radius: 10px; 
+        font-family: 'JetBrains Mono', monospace; 
+        overflow: hidden; 
+        margin: 2rem 0;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .doc-content pre::before, .mac-terminal::before { 
+        content: '🔴 🟡 🟢   Terminal Viewer'; 
+        display: block; 
+        background: #0a1a10; 
+        border-bottom: 1px solid #14b8a633; 
+        padding: 10px 16px; 
+        font-size: 12px; 
+        color: #6b7280; 
+        letter-spacing: 3px; 
+        font-family: 'Inter', sans-serif;
+    }
+    .doc-content pre code, .mac-terminal code { 
+        display: block; 
+        padding: 20px; 
+        color: #2dd4bf; 
+        font-size: 0.9em;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+    }
+    .doc-content code {
+        background: rgba(20,184,166,0.12); color: #2dd4bf; padding: 2px 6px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 0.875em;
+    }
+    
+  </style>
+
+<!-- Global Theme CSS -->
+<style>
+body.light-theme {
+    background-color: #f8fafc !important;
+    color: #0f172a !important;
+}
+.light-theme .bg-gray-950, .light-theme .bg-gray-900\/50, .light-theme .bg-black\/40, .light-theme .glass-card, .light-theme .glass, .light-theme .quiz-option {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    border-color: #e2e8f0 !important;
+}
+.light-theme .text-white { color: #0f172a !important; }
+.light-theme .text-gray-400, .light-theme .text-gray-500, .light-theme .text-gray-300 { color: #475569 !important; }
+.light-theme .terminal-block, .light-theme .doc-content pre { background: #f1f5f9 !important; border-color: #cbd5e1 !important; box-shadow: none !important; }
+.light-theme .terminal-bar, .light-theme .doc-content pre::before { background: #e2e8f0 !important; border-bottom: 1px solid #cbd5e1 !important; }
+.light-theme code.inline, .light-theme .highlight-box { background: rgba(20,184,166,0.1) !important; color: #0d9488 !important; }
+.light-theme .grid-bg { background-image: linear-gradient(rgba(20,184,166,0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(20,184,166,0.15) 1px, transparent 1px) !important; }
+.light-theme .doc-content h1, .light-theme .doc-content h3, .light-theme h2 { color: #0f172a !important; }
+.light-theme .doc-content p, .light-theme .doc-content ul, .light-theme .doc-content li { color: #334155 !important; }
+</style>
+</head>
+
+<body class="min-h-screen text-gray-100">
+
+  <!-- Navbar -->
+  <nav class="fixed top-0 w-full z-50 glass border-b border-teal-500/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-3 hover:opacity-80 transition-opacity">
+        <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-teal-400 to-cyan-600 flex items-center justify-center shadow-lg shadow-teal-500/30">
+          <span class="text-black font-black text-xs font-mono">N</span>
+        </div>
+        <span class="font-bold text-sm tracking-tight"><span class="text-teal-400">Nat</span><span class="text-white">IvyberNotes</span></span>
+      </a>
+      <div class="flex items-center gap-3 text-sm">
+        <a href="index.html" class="px-4 py-2 rounded-lg glass border border-teal-500/20 text-teal-400 hover:border-teal-400/40 transition-all font-medium">← Back to Dashboard</a>
+       <button onclick="toggleTheme()" class="w-8 h-8 rounded-full flex items-center justify-center bg-gray-800 text-white hover:bg-gray-700 transition-colors border border-gray-700 shadow-lg ml-2" title="Toggle Light/Dark Mode"><span id="theme-icon" class="text-sm">☀️</span></button> </div>
+    </div>
+  </nav>
+
+  <div class="grid-bg min-h-screen pt-16">
+    <!-- Hero -->
+    <div class="relative py-16 px-4 text-center overflow-hidden border-b border-gray-800/50">
+      <div class="absolute inset-0 bg-gradient-to-b from-teal-900/10 to-transparent pointer-events-none"></div>
+      <div class="relative max-w-4xl mx-auto">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono mb-6 bg-teal-500/10 text-teal-400 border border-teal-500/30 uppercase tracking-widest">Notes</span>
+        <div class="text-6xl mb-6 drop-shadow-2xl">📝</div>
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black text-white mb-6 tracking-tight">Module 1 Linux Fundamentals</h1>
+        <p class="text-gray-400 text-lg max-w-2xl mx-auto leading-relaxed">Module 1 Introduction to Linux System Orientation Session Date March 7, 2026 Program Track Cyber Operations Duration Ful...</p>
+      </div>
+    </div>
+
+    <div class="max-w-5xl mx-auto px-4 py-16">
+      <div class="glass-card rounded-3xl p-8 sm:p-12 doc-content shadow-2xl">
+        <h1>Module 1: Introduction to Linux &amp; System Orientation</h1>
+<p><strong>Session Date:</strong> March 7, 2026<br />
+<strong>Program Track:</strong> Cyber Operations<br />
+<strong>Duration:</strong> Full Day Intensive (08:30 - 17:30)</p>
+<hr />
+<h2>📋 Program Guidelines &amp; Workflow</h2>
+<p>To succeed in the Cyber Talent Program, the following protocols must be observed:</p>
+<ul>
+<li><strong>Attendance:</strong> Mandatory sessions every weekend (Saturday &amp; Sunday).</li>
+<li><strong>Documentation:</strong> All progress, including lab notes and challenge solutions, must be synced to <strong>GitHub</strong>.</li>
+<li><strong>Tools:</strong> Preferred environments for documentation are <strong>Obsidian</strong> or <strong>Notion</strong>.</li>
+<li><strong>Communication:</strong> The official Telegram channel is the primary source for all announcements and updates.</li>
+</ul>
+<hr />
+<h2>🐧 Core Linux Concepts</h2>
+<h3>Understanding the Linux Ecosystem</h3>
+<p>Linux is technically a <strong>Kernel</strong>—the software layer that manages hardware resources. A complete operating system is referred to as a <strong>Distribution</strong> (or "distro"), which combines the kernel with GNU utilities and a user interface.</p>
+<p><strong>Common Security Distros:</strong>
+1.  <strong>Kali Linux:</strong> The industry standard for penetration testing.
+2.  <strong>Parrot Security OS:</strong> A lightweight alternative focused on privacy.
+3.  <strong>Ubuntu:</strong> A versatile base for both servers and desktops.</p>
+<h3>The Universal Rule</h3>
+<blockquote>
+<p><em>"Everything in Linux is treated as a file."</em></p>
+</blockquote>
+<p>This design philosophy means that whether you are interacting with a document, a hard drive (<code>/dev/nvme0n1</code>), a running process (<code>/proc/[pid]</code>), or a network socket, the interface remains consistent.</p>
+<hr />
+<h2>📂 The Filesystem Hierarchy Standard (FHS)</h2>
+<p>The Linux directory structure is a tree starting at the <strong>Root</strong> (<code>/</code>). Understanding this layout is critical for both offensive and defensive operations.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Path</th>
+<th style="text-align: left;">Purpose</th>
+<th style="text-align: left;">Security Significance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>/</code></td>
+<td style="text-align: left;">Root Directory</td>
+<td style="text-align: left;">The base of the entire system.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>/bin</code></td>
+<td style="text-align: left;">User Binaries</td>
+<td style="text-align: left;">Contains essential tools like <code>ls</code>, <code>grep</code>, and <code>bash</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>/etc</code></td>
+<td style="text-align: left;">System Configs</td>
+<td style="text-align: left;"><strong>High Priority:</strong> Stores system-wide settings and password hashes.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>/home</code></td>
+<td style="text-align: left;">User Data</td>
+<td style="text-align: left;">Target for data exfiltration and personal file access.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>/root</code></td>
+<td style="text-align: left;">Admin Home</td>
+<td style="text-align: left;">The ultimate goal for any attacker (Superuser access).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>/tmp</code></td>
+<td style="text-align: left;">Temp Files</td>
+<td style="text-align: left;"><strong>Risk:</strong> Often world-writable; used to hide malicious scripts.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>/var/log</code></td>
+<td style="text-align: left;">System Logs</td>
+<td style="text-align: left;"><strong>Defense:</strong> Essential for tracking intrusions and system health.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>/dev</code></td>
+<td style="text-align: left;">Device Files</td>
+<td style="text-align: left;">Interface for hardware components.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>/opt</code></td>
+<td style="text-align: left;">Add-on Apps</td>
+<td style="text-align: left;">Location for third-party security tools.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>⚔️ Practical Lab: OverTheWire (Bandit)</h2>
+<p>The <strong>Bandit</strong> wargame is our primary tool for building command-line proficiency.</p>
+<p><strong>Connection Details:</strong></p>
+<pre><code class="language-bash">ssh bandit0@bandit.labs.overthewire.org -p 2220
+# Initial Password: bandit0
+</code></pre>
+<h3>Level Summary (0-4)</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Level</th>
+<th style="text-align: left;">Objective</th>
+<th style="text-align: left;">Key Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">0 → 1</td>
+<td style="text-align: left;">Accessing file content</td>
+<td style="text-align: left;"><code>cat readme</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">1 → 2</td>
+<td style="text-align: left;">Handling special characters</td>
+<td style="text-align: left;"><code>cat ./-</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">2 → 3</td>
+<td style="text-align: left;">Managing filenames with spaces</td>
+<td style="text-align: left;"><code>cat "filename with spaces"</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">3 → 4</td>
+<td style="text-align: left;">Locating hidden assets</td>
+<td style="text-align: left;"><code>ls -la</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>💡 Summary &amp; Reflections</h2>
+<ul>
+<li><strong>Distro vs. Kernel:</strong> Always remember that Linux is the core, and the distro is the package.</li>
+<li><strong>FHS Mastery:</strong> Knowing where logs (<code>/var/log</code>) and configs (<code>/etc</code>) live is the first step in system defense.</li>
+<li><strong>CLI Speed:</strong> Speed in the terminal is a force multiplier in high-pressure security scenarios.</li>
+</ul>
+<hr />
+<h2>📅 Action Items</h2>
+<ul>
+<li>[x] Deploy Kali Linux in a virtualized environment (VirtualBox/VMware).</li>
+<li>[x] Initialize the GitHub repository for course tracking.</li>
+<li>[x] Complete Bandit levels 0 through 5.</li>
+<li>[x] Document initial setup and push to the main branch.</li>
+</ul>
+      </div>
+    </div>
+  </div>
+
+
+<!-- Global Theme Logic -->
+<script>
+  function toggleTheme() {
+    document.body.classList.toggle('light-theme');
+    const isLight = document.body.classList.contains('light-theme');
+    localStorage.setItem('theme', isLight ? 'light' : 'dark');
+    const icon = document.getElementById('theme-icon');
+    if (icon) icon.textContent = isLight ? '🌙' : '☀️';
+  }
+  // Immediately apply theme before DOM full load to prevent flash
+  if (localStorage.getItem('theme') === 'light') {
+    document.body.classList.add('light-theme');
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    if (localStorage.getItem('theme') === 'light') {
+       const icon = document.getElementById('theme-icon');
+       if (icon) icon.textContent = '🌙';
+    }
+  });
+</script>
+</body>
+
+</html>
